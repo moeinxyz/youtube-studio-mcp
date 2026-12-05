@@ -95,3 +95,12 @@ def test_installed_hook_blocks_commit_and_redacts_split_signature(repo):
     blob.write_text("safe file")
     git(repo, "add", "--", "transcript.bin")
     git(repo, "commit", "-qm", "safe fixture")
+
+
+def test_embedded_generic_key_assignment_is_redacted(repo):
+    value = "0123456789" * 4
+    (repo / "notes.txt").write_text("Example:\nexport DEMO_API_KEY=" + value)
+    git(repo, "add", "--", "notes.txt")
+    result = guard(repo)
+    assert result.returncode == 1
+    assert value.encode() not in result.stderr + result.stdout

@@ -19,6 +19,9 @@ SIGNATURES = re.compile(
     rb"|\bya29\.[A-Za-z0-9._-]{20,}|\b1//[A-Za-z0-9_-]{24,}"
     rb"|\b(?:sk-|xai-)[A-Za-z0-9_-]{24,}"
     rb"|\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})"
+    # Provider keys can also be unprefixed opaque strings in copied shell snippets.
+    rb"|(?m:^[ \t]*(?:export[ \t]+)?[A-Z0-9_]*(?:API_KEY|CLIENT_SECRET|REFRESH_TOKEN|ACCESS_TOKEN)"
+    rb"""[ \t]*=[ \t]*["']?[A-Za-z0-9_+/.-]{24,})"""
 )
 EMPTY_ASSIGNMENT = re.compile(rb"""(?:export\s+)?[a-zA-Z_][a-zA-Z0-9_]*\s*=\s*(?:''|"")?\s*(?:#.*)?""")
 # Scan all bytes for signatures, but only deserialize realistically sized credential documents.
