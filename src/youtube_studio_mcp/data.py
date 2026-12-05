@@ -61,7 +61,7 @@ def register(mcp, api):
             raise ValueError("Choose either a channel handle or a channel ID.")
         params = {
             "part": "snippet,statistics,contentDetails",
-            "fields": "items(id,snippet(title,customUrl,description,publishedAt),"
+            "fields": "items(id,snippet(title,customUrl,description,publishedAt,thumbnails(default/url,medium/url)),"
                       "statistics(viewCount,subscriberCount,hiddenSubscriberCount,videoCount),"
                       "contentDetails/relatedPlaylists/uploads)",
             "maxResults": 50,

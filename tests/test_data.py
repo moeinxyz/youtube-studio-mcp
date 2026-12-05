@@ -41,6 +41,7 @@ class DataToolsTest(IsolatedAsyncioTestCase):
         channel = await self.call("get_channel", handle="@講演")
         resource, params, owner = self.google.calls[-1]
         self.assertEqual((resource, params["forHandle"], owner), ("channels", "講演", False))
+        self.assertIn("thumbnails(default/url,medium/url)", params["fields"])
         uploads = channel["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
         self.google.response = {"items": [{"contentDetails": {"videoId": VIDEO}}], "nextPageToken": "opaque_cursor"}
         page = await self.call("list_channel_videos", uploads_playlist_id=uploads, limit=8, owner=True)
