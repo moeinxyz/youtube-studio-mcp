@@ -6,9 +6,11 @@ For channel performance and topic research on your own channel, follow steps 1â€
 
 ## 1. Prepare the command and Cloud project
 
-Open a Terminal in your local `youtube-studio-mcp` checkout on macOS or Linux. Install `uv` if needed. The following command installs the locked dependencies and defines `yt_mcp` as the absolute path to the executable. Use the same terminal for the remaining commands. If you reopen Terminal, set `yt_mcp` from the repository directory again. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
+Open a terminal on macOS or Linux and choose a directory where the connector can stay installed. If you already cloned the repository, start with `uv sync --frozen` inside that checkout. Use the same terminal for the remaining commands. If you reopen Terminal, set `yt_mcp` from the repository directory again. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
 
 ```sh
+git clone --branch v0.1.0 https://github.com/moeinxyz/youtube-studio-mcp.git
+cd youtube-studio-mcp
 uv sync --frozen
 yt_mcp="$PWD/.venv/bin/youtube-studio-mcp"
 "$yt_mcp" status
@@ -45,11 +47,12 @@ The first tool call in step 4 checks the actual channel identity. A person invit
 
 ## 4. Add the server to your AI client
 
-**Codex.** Run the following in a terminal, then open a new Codex chat.
+**Codex.** Replace the example path with the project that should have access to the channel. The command merges the launcher into that projectâ€™s `.codex/config.toml` and its existing `.agents/mcp_config.json`, if present. Keep machine-specific launcher paths in your local project configuration. Open the project in Codex, review its trust prompt if one appears, and start a new chat.
 
 ```sh
-codex mcp add youtube-studio -- "$yt_mcp" serve
-codex mcp list
+project="/path/to/your/project"
+"$yt_mcp" connect-workspace "$project"
+(cd "$project" && codex mcp get youtube-studio)
 ```
 
 **Other stdio clients.** Add this entry alongside any existing servers. Replace the example command path with the one printed by `printf '%s\n' "$yt_mcp"`, then restart or reconnect the client.

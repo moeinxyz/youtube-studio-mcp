@@ -16,6 +16,8 @@ def main():
     login = commands.add_parser("login", help="Open Google consent and remember the read-only grant.")
     login.add_argument("--client-secrets", required=True, metavar="DESKTOP_CLIENT_JSON")
     commands.add_parser("logout", help="Revoke the OAuth grant with Google and delete the local token.")
+    connect = commands.add_parser("connect-workspace", help="Register this installation in one local agent workspace.")
+    connect.add_argument("path", nargs="?", default=".", help="Workspace directory (default: current directory).")
     args = parser.parse_args()
     account = Account()
     try:
@@ -28,6 +30,9 @@ def main():
         elif args.command == "logout":
             account.logout()
             print("No local owner grant remains.")
+        elif args.command == "connect-workspace":
+            from .workspace import connect_workspace
+            print(json.dumps(connect_workspace(args.path), indent=2))
         elif args.command == "status":
             print(json.dumps(account.status(), indent=2))
     except (SetupError, OSError) as exc:

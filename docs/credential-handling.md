@@ -34,6 +34,39 @@ YOUTUBE_API_KEY=
 
 Give agents the filename and variable names when diagnosing configuration. Use a presence check that returns a boolean. A complete environment dump, a request containing an Authorization header, or even the first characters of a real key can end up in persistent support logs. For another provider, repeat the same process with the app's supported variable name and store, without copying the entire env file between projects.
 
+## Optional production deployment with SOPS and age
+
+This SOP is a procedure. The connector currently reads a local OAuth grant and an optional local API key. If a deployment needs Git-managed credentials, use [SOPS](https://getsops.io/docs/) in the **private deployment repository**. Keep the public MCP and episode repositories free of real grants. The deployment machine holds its private age identity outside Git. Its public age recipient can go in the private repo’s `.sops.yaml`. [SOPS creation rules](https://getsops.io/docs/reference/)
+
+```yaml
+creation_rules:
+  - path_regex: '^secrets/youtube[.]enc[.]json$'
+    age: REPLACE_WITH_DEPLOYMENT_PUBLIC_AGE_RECIPIENT
+```
+
+From that repository’s root, an authorized operator can seal the renewable part of a verified grant using `jq` and SOPS. This command reads the connector’s saved grant locally and sends the selected fields directly to SOPS through a pipe. The current access token and expiry stay out of Git.
+
+```sh
+set -o pipefail
+umask 077
+grant_dir="${YOUTUBE_STUDIO_MCP_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/youtube-studio-mcp}"
+mkdir -p secrets
+jq -e '{client_id, client_secret, refresh_token, scopes}' "$grant_dir/token.json" |
+  sops encrypt --filename-override secrets/youtube.enc.json --output secrets/youtube.enc.json &&
+  sops filestatus secrets/youtube.enc.json
+```
+
+Commit the recipient configuration and the ciphertext in the private deployment repo. On the runtime, provision its age identity separately, set `SOPS_AGE_KEY_FILE` to that private file and point `private_state_root` at an existing, service-owned directory outside the checkout. Bootstrap once into a **new** directory so a running grant cannot be overwritten.
+
+```sh
+umask 077
+runtime="$(mktemp -d "${private_state_root:?set the private state directory}/youtube-studio.XXXXXXXX")" &&
+  sops decrypt --output "$runtime/token.json" secrets/youtube.enc.json &&
+  export YOUTUBE_STUDIO_MCP_CONFIG_DIR="$runtime"
+```
+
+Configure the MCP service to reuse that directory across restarts. It refreshes short-lived access tokens there. Reseal when consent or the underlying refresh credential changes. When disconnecting production, revoke the grant, remove its ciphertext from the active deployment and decommission its local copy. If an age identity is compromised, rotate the Google grant as well as the encryption recipient because old Git revisions retain old ciphertext. Other applications can keep their provider keys in separate SOPS files with recipients specific to their deployments.
+
 ## Before committing or sharing
 
 From each new local clone or checkout, activate the repository’s credential hook once:

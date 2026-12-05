@@ -31,17 +31,19 @@ The MCP supplies evidence and reusable research instructions. Your host agent in
 
 ## Install
 
-From the local repository directory on macOS or Linux, install the locked dependencies with [uv](https://docs.astral.sh/uv/getting-started/installation/) and check the configuration:
+On macOS or Linux, clone the release and install its locked dependencies with [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```sh
+git clone --branch v0.1.0 https://github.com/moeinxyz/youtube-studio-mcp.git
+cd youtube-studio-mcp
 uv sync --frozen
 .venv/bin/youtube-studio-mcp status
 ```
 
-For personal reports, follow the [Google Cloud and Desktop OAuth tutorial](docs/setup.md). Your MCP client starts the stdio server. For example, in Codex:
+For personal reports, follow the [Google Cloud and Desktop OAuth tutorial](docs/setup.md). To give one Codex project access, replace the example directory with its path. Keep this installation in place so your client can launch the server.
 
 ```sh
-codex mcp add youtube-studio -- "$PWD/.venv/bin/youtube-studio-mcp" serve
+.venv/bin/youtube-studio-mcp connect-workspace "/path/to/your/project"
 ```
 
 ## Quota and privacy
