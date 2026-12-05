@@ -1,0 +1,27 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.dist/
+dist/
+build/
+.DS_Store
+
+# Keep local credentials out of working-tree additions at any directory level.
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+.envrc
+client_secret*.json
+client-secret*.json
+client_secrets*.json
+credentials.json
+token.json
+service-account*.json
+service_account*.json
+*.pem
+*.key
+*.p12
+*.pfx
